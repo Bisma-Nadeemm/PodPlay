@@ -1,0 +1,52 @@
+# ---- Secrets & credentials ----
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+
+# ---- SSH keys (in case any get placed in repo folder by mistake) ----
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+gh_actions_deploy
+gh_actions_deploy.pub
+
+# ---- AWS ----
+.aws/
+*.pem.txt
+
+# ---- Certbot / SSL certs (should only ever live on the server) ----
+*.pem
+fullchain.pem
+privkey.pem
+ssl/
+
+# ---- OS-generated files ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Editor/IDE files ----
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+
+# ---- Node (in case tooling gets added later) ----
+node_modules/
+package-lock.json
+
+# ---- Local test/dev artifacts ----
+*.local
+.cache/
