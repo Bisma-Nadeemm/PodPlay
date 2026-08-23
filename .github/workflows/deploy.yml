@@ -31,8 +31,8 @@ jobs:
 
       - name: Deploy via SSM
         run: |
-          aws ssm send-command \
-            --instance-ids "${{ secrets.AWS_INSTANCE_ID }}" \
-            --document-name "AWS-RunShellScript" \
-            --parameters 'commands=["cd /var/www/podplay-site && git pull"]' \
-            --output text
+         aws ssm send-command \
+           --instance-ids "${{ secrets.AWS_INSTANCE_ID }}" \
+           --document-name "AWS-RunShellScript" \
+           --parameters 'commands=["sudo -u ubuntu -H bash -c \"cd /var/www/podplay-site && git pull\""]' \
+           --output text
