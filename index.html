@@ -82,15 +82,28 @@
   }
   .error-box.show{ display:block; }
   .request-access{ display:block; margin-top:12px; font-family:'JetBrains Mono', monospace; font-size:9px;
-    color:var(--dim); text-decoration:underline; cursor:pointer; }
+    color:var(--dim); text-decoration:underline; cursor:pointer; background:none; border:none; padding:0; }
   .request-access:hover{ color:#8a6fd6; }
   .request-form{ display:none; margin-top:12px; text-align:left; }
   .request-form.open{ display:block; }
-  .request-form input{ width:100%; border:none; border-radius:10px; padding:8px 9px; margin-bottom:7px;
-    background:#fbf3ff; color:var(--ink); font-family:'Nunito', sans-serif; font-size:12px; outline:none; }
+  /* font-size:16px on inputs stops iOS Safari auto-zooming (and distorting the layout) on focus */
+  .request-form input{ width:100%; border:none; border-radius:10px; padding:10px 9px; margin-bottom:7px;
+    background:#fbf3ff; color:var(--ink); font-family:'Nunito', sans-serif; font-size:16px; outline:none; }
   .request-form input:focus{ box-shadow:0 0 0 2px var(--accent); }
-  .request-form input::placeholder{ color:#c3b5d4; }
+  .request-form input::placeholder{ color:#c3b5d4; font-size:12px; }
   .request-form .spotify-btn{ background:var(--accent); color:#fff; margin-top:2px; }
+  .req-status{ margin-top:8px; font-size:10px; color:var(--dim); line-height:1.5; }
+  .req-fallback{ display:none; margin-top:8px; }
+  .req-fallback.show{ display:block; }
+  .req-fallback textarea{ width:100%; min-height:70px; border:none; border-radius:10px; padding:8px 9px;
+    background:#fbf3ff; color:var(--ink); font-family:'JetBrains Mono', monospace; font-size:10px; line-height:1.5;
+    resize:vertical; outline:none; }
+  .req-fallback textarea:focus{ box-shadow:0 0 0 2px var(--accent); }
+  .copy-btn{ display:inline-flex; align-items:center; justify-content:center; margin-top:6px; width:100%;
+    border:1px solid rgba(182,156,255,0.5); border-radius:999px; background:#fff; color:#8a6fd6;
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:12px; padding:8px 14px; cursor:pointer; }
+  .copy-btn:hover{ background:#fbf3ff; }
+  .copy-status{ margin-top:6px; font-size:10px; color:var(--mint); text-align:center; min-height:12px; }
 
   /* ---------- DEVICE ---------- */
   .device{ width:250px; border-radius:30px; padding:14px 14px 18px;
@@ -141,12 +154,13 @@
     touch-action:none; cursor:grab; user-select:none; }
   .wheel:active{ cursor:grabbing; }
   .wheel-label{ position:absolute; font-family:'Fredoka', sans-serif; font-weight:600; font-size:9px;
-    letter-spacing:1px; color:#c7a9c2; cursor:pointer; padding:8px; border-radius:50%; transition:color .15s ease, background .15s ease; }
+    letter-spacing:1px; color:#c7a9c2; cursor:pointer; border-radius:50%; transition:color .15s ease, background .15s ease;
+    display:flex; align-items:center; justify-content:center; min-width:34px; min-height:34px; -webkit-tap-highlight-color:transparent; }
   .wheel-label:hover{ color:#8a6fd6; background:rgba(255,143,171,0.12); }
-  .wl-menu{ top:2px; left:50%; transform:translateX(-50%); }
-  .wl-prev{ left:2px; top:50%; transform:translateY(-50%); font-size:13px; }
-  .wl-next{ right:2px; top:50%; transform:translateY(-50%); font-size:13px; }
-  .wl-play{ bottom:0px; left:50%; transform:translateX(-50%); font-size:13px; pointer-events:none; }
+  .wl-menu{ top:4px; left:50%; transform:translateX(-50%); }
+  .wl-prev{ left:4px; top:50%; transform:translateY(-50%); font-size:15px; }
+  .wl-next{ right:4px; top:50%; transform:translateY(-50%); font-size:15px; }
+  .wl-play{ bottom:2px; left:50%; transform:translateX(-50%); font-size:13px; pointer-events:none; }
   .wheel-center{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:56px; height:56px;
     border-radius:50%; background:linear-gradient(160deg, #ffb6cd, #ff8fab);
     box-shadow:0 5px 12px rgba(255,143,171,0.5), inset 0 0 0 1px rgba(255,255,255,0.5);
@@ -171,8 +185,8 @@
   .menu-row.selected .sub{ color:rgba(255,255,255,0.85); }
   .menu-empty{ font-size:10px; color:#a79bc9; text-align:center; padding:16px 8px; }
   .menu-search-box{ display:flex; gap:5px; padding:6px; flex-shrink:0; }
-  .menu-search-box input{ flex:1; border:none; border-radius:9px; padding:7px 8px; background:rgba(255,255,255,0.1); color:#fff;
-    font-family:'Nunito', sans-serif; font-size:12px; outline:none; }
+  .menu-search-box input{ flex:1; border:none; border-radius:9px; padding:8px; background:rgba(255,255,255,0.1); color:#fff;
+    font-family:'Nunito', sans-serif; font-size:16px; outline:none; }
   .menu-search-box input::placeholder{ color:#8f83ad; }
   .menu-search-box input:focus{ box-shadow:0 0 0 2px var(--accent); }
   .menu-search-box button{ border:none; border-radius:9px; padding:0 12px; background:var(--accent); color:#fff;
@@ -186,22 +200,29 @@
     text-decoration:underline; cursor:pointer; margin-top:2px; }
 
   /* ---------- MOBILE ---------- */
+  body{ padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   @media (max-width: 420px){
     .stage{ max-width:92vw; gap:6px; }
-    .device{ width:min(240px, 78vw); }
-    .login-card{ width:min(240px, 78vw); }
-    .wheel{ width:min(130px, 46vw); height:min(130px, 46vw); }
-    .wheel-center{ width:50px; height:50px; }
+    .device{ width:min(250px, 82vw); }
+    .login-card{ width:min(250px, 82vw); }
+    .wheel{ width:min(150px, 52vw); height:min(150px, 52vw); }
+    .wheel-center{ width:52px; height:52px; }
     .sticker{ font-size:16px; }
     h1.title{ font-size:19px; }
+    .menu-row{ padding:9px; min-height:36px; }
+  }
+  @media (max-width: 360px){
+    .wheel{ width:min(136px, 50vw); height:min(136px, 50vw); }
+    .wheel-label{ min-width:30px; min-height:30px; }
+    .wl-prev, .wl-next{ font-size:13px; }
   }
   @media (max-height: 680px){
     .sticker{ display:none; }
     .kicker{ display:none; }
     .device{ padding:10px 12px 14px; }
     .wheel-zone{ margin-top:8px; }
-    .wheel{ width:118px; height:118px; }
-    .wheel-center{ width:48px; height:48px; }
+    .wheel{ width:130px; height:130px; }
+    .wheel-center{ width:50px; height:50px; }
   }
 
   @media (prefers-reduced-motion: reduce){ .art-img, .device, .sticker{ transition:none !important; animation:none !important; } .viz span{ animation:none !important; } }
@@ -225,10 +246,16 @@
     <div class="error-box" id="errorBox"></div>
     <a class="request-access" id="requestAccessLink" href="#">Not added yet? Request access</a>
     <div class="request-form" id="requestForm">
-      <input type="text" id="reqName" placeholder="Your name">
-      <input type="email" id="reqEmail" placeholder="Spotify account email">
+      <input type="text" id="reqName" placeholder="Your name" autocomplete="name">
+      <input type="email" id="reqEmail" placeholder="Spotify account email" autocomplete="email" inputmode="email">
       <div class="error-box" id="reqError"></div>
       <button type="button" class="spotify-btn" id="reqSendBtn">Send request</button>
+      <div class="req-status" id="reqStatus"></div>
+      <div class="req-fallback" id="reqFallback">
+        <textarea id="reqMessageText" readonly></textarea>
+        <button type="button" class="copy-btn" id="copyReqBtn">📋 Copy message</button>
+        <div class="copy-status" id="copyStatus"></div>
+      </div>
     </div>
   </div>
 
@@ -312,6 +339,12 @@
   const reqEmail = document.getElementById('reqEmail');
   const reqError = document.getElementById('reqError');
   const reqSendBtn = document.getElementById('reqSendBtn');
+  const reqStatus = document.getElementById('reqStatus');
+  const reqFallback = document.getElementById('reqFallback');
+  const reqMessageText = document.getElementById('reqMessageText');
+  const copyReqBtn = document.getElementById('copyReqBtn');
+  const copyStatus = document.getElementById('copyStatus');
+  const ACCESS_EMAIL = "bismanadeempucit@gmail.com";
   const errorBox = document.getElementById('errorBox');
   const device = document.getElementById('device');
   const artWrap = document.getElementById('artWrap');
@@ -450,6 +483,8 @@
 
   reqSendBtn.addEventListener('click', () => {
     clearReqError();
+    reqStatus.textContent = '';
+    copyStatus.textContent = '';
     const name = reqName.value.trim();
     const email = reqEmail.value.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -457,12 +492,37 @@
     if (!name){ showReqError("Please enter your name."); return; }
     if (!email || !emailPattern.test(email)){ showReqError("Please enter a valid email address."); return; }
 
-    const subject = encodeURIComponent("PodPlay access request");
-    const body = encodeURIComponent(
+    const plainBody =
       "Hi Bisma,\n\nI'd like access to PodPlay.\n\nName: " + name +
-      "\nSpotify account email: " + email + "\n"
-    );
-    window.location.href = "mailto:bismanadeempucit@gmail.com?subject=" + subject + "&body=" + body;
+      "\nSpotify account email: " + email + "\n";
+    const subject = encodeURIComponent("PodPlay access request");
+    const mailtoUrl = "mailto:" + ACCESS_EMAIL + "?subject=" + subject + "&body=" + encodeURIComponent(plainBody);
+
+    // Always show a working fallback — many phones/browsers have no default mail
+    // app configured, so a mailto: link can silently do nothing with no error.
+    reqMessageText.value = "To: " + ACCESS_EMAIL + "\nSubject: PodPlay access request\n\n" + plainBody;
+    reqFallback.classList.add('show');
+    reqStatus.textContent = "Opening your email app… if nothing happens, copy the message below and send it to " + ACCESS_EMAIL + " yourself.";
+
+    // Still attempt mailto in case a mail app IS configured.
+    window.location.href = mailtoUrl;
+  });
+
+  copyReqBtn.addEventListener('click', async () => {
+    try{
+      await navigator.clipboard.writeText(reqMessageText.value);
+      copyStatus.textContent = "Copied! Paste it into an email to " + ACCESS_EMAIL + " 💌";
+    } catch(err){
+      // Clipboard API can be unavailable (older browsers, insecure context) — fall back to select + copy.
+      reqMessageText.focus();
+      reqMessageText.select();
+      try{
+        document.execCommand('copy');
+        copyStatus.textContent = "Copied! Paste it into an email to " + ACCESS_EMAIL + " 💌";
+      } catch(err2){
+        copyStatus.textContent = "Couldn't auto-copy — select the text above and copy it manually.";
+      }
+    }
   });
 
   // =========================================================================
@@ -483,13 +543,36 @@
   }
 
   async function searchTracks(q){
-    const data = await api("/search?type=track&limit=12&q=" + encodeURIComponent(q));
+    const data = await api("/search?type=track&limit=10&q=" + encodeURIComponent(q));
+    if (!data || !data.tracks || !Array.isArray(data.tracks.items)){
+      throw new Error("Unexpected response from Spotify");
+    }
     return data.tracks.items;
   }
 
   async function fetchPlaylists(){
     const data = await api("/me/playlists?limit=30");
+    if (!data || !Array.isArray(data.items)){
+      throw new Error("Unexpected response from Spotify");
+    }
     return data.items.filter(Boolean);
+  }
+
+  async function fetchPlaylistTracks(playlistId){
+    const data = await api(
+      "/playlists/" + encodeURIComponent(playlistId) +
+      "/items?limit=100&fields=" +
+      encodeURIComponent("items(item(uri,name,artists(name),album(images)))")
+    );
+    if (!data || !Array.isArray(data.items)){
+      throw new Error("Unexpected response from Spotify");
+    }
+    // A playlist can contain local files or removed tracks — Spotify returns
+    // those as null/incomplete entries, so filter down to playable tracks.
+    // Feb 2026 API migration renamed the nested field from "track" to "item".
+    return data.items
+      .map(it => it.item)
+      .filter(t => t && t.uri);
   }
 
   // =========================================================================
@@ -595,10 +678,11 @@
   // =========================================================================
   // 4b) On-screen iPod menu — MENU opens/backs out, wheel scrolls, center selects
   // =========================================================================
-  let menuLevel = null;      // null | 'root' | 'playlists' | 'search'
+  let menuLevel = null;      // null | 'root' | 'playlists' | 'playlistTracks' | 'search'
   let menuItems = [];        // items for the level currently on screen
   let menuIndex = 0;         // highlighted row
   let playlistsCache = null;
+  let menuParent = null;     // fn to call when backing out one level, or null to go to root
 
   function renderMenuItems(){
     menuList.innerHTML = '';
@@ -629,6 +713,7 @@
 
   function showRootMenu(){
     menuLevel = 'root';
+    menuParent = null;
     menuHeader.textContent = 'Menu';
     menuSearchBox.style.display = 'none';
     results.style.display = 'none';
@@ -644,6 +729,7 @@
 
   async function showPlaylistsMenu(){
     menuLevel = 'playlists';
+    menuParent = showRootMenu;
     menuHeader.textContent = 'Playlists';
     menuSearchBox.style.display = 'none';
     results.style.display = 'none';
@@ -660,12 +746,48 @@
           label: p.name,
           sub: (p.tracks ? p.tracks.total : 0) + ' tracks',
           art: p.images && p.images[0] ? p.images[0].url : '',
-          hasChildren:false,
-          onSelect: () => playPlaylist(p)
+          hasChildren:true,
+          onSelect: () => showPlaylistTracksMenu(p)
         }));
       }
     } catch(err){
-      menuItems = [{ label: 'couldn\'t load playlists', hasChildren:false, onSelect: () => {} }];
+      console.error('fetchPlaylists failed:', err);
+      menuItems = [{ label: 'couldn\'t load playlists', sub: err.message, hasChildren:false, onSelect: () => {} }];
+    }
+    menuIndex = 0;
+    renderMenuItems();
+  }
+
+  async function showPlaylistTracksMenu(pl){
+    menuLevel = 'playlistTracks';
+    menuParent = showPlaylistsMenu;
+    menuHeader.textContent = pl.name;
+    menuSearchBox.style.display = 'none';
+    results.style.display = 'none';
+    menuList.style.display = 'block';
+    menuIndex = 0;
+    menuItems = [{ label: 'loading songs…', hasChildren:false, onSelect: () => {} }];
+    renderMenuItems();
+    try{
+      const tracks = await fetchPlaylistTracks(pl.id);
+      if (!tracks.length){
+        menuItems = [{ label: 'this playlist is empty', hasChildren:false, onSelect: () => {} }];
+      } else {
+        const trackUris = tracks.map(t => t.uri);
+        menuItems = [
+          { label: '▶ Play all', sub: tracks.length + ' songs', hasChildren:false, onSelect: () => playPlaylist(pl) },
+          ...tracks.map((t, i) => ({
+            label: t.name,
+            sub: (t.artists || []).map(a => a.name).join(', '),
+            art: (t.album && t.album.images.length) ? t.album.images[t.album.images.length - 1].url : '',
+            hasChildren:false,
+            onSelect: () => playFromList(trackUris, i)
+          }))
+        ];
+      }
+    } catch(err){
+      console.error('fetchPlaylistTracks failed:', err);
+      menuItems = [{ label: "couldn't load songs", sub: err.message, hasChildren:false, onSelect: () => {} }];
     }
     menuIndex = 0;
     renderMenuItems();
@@ -673,6 +795,7 @@
 
   function showSearchMenu(){
     menuLevel = 'search';
+    menuParent = showRootMenu;
     menuHeader.textContent = 'Search';
     menuList.style.display = 'none';
     menuSearchBox.style.display = 'flex';
@@ -686,6 +809,7 @@
 
   function closeMenu(){
     menuLevel = null;
+    menuParent = null;
     menuOverlay.classList.remove('open');
   }
 
@@ -696,6 +820,7 @@
 
   function backOneLevel(){
     if (menuLevel === 'root'){ closeMenu(); return; }
+    if (menuParent){ const back = menuParent; menuParent = null; back(); return; }
     showRootMenu();
   }
 
@@ -729,7 +854,7 @@
         body: JSON.stringify({ context_uri: pl.uri })
       });
       closeMenu();
-    } catch(err){ showError("Couldn't start playlist: " + err.message); }
+    } catch(err){ console.error('playPlaylist failed:', err); showError("Couldn't start playlist: " + err.message); }
   }
 
   document.getElementById('btnPlay').addEventListener('click', () => {
@@ -799,21 +924,28 @@
         results.appendChild(row);
       });
       menuIndex = 0;
-      if (!tracks.length) results.innerHTML = '<div class="menu-empty">no results — try another search 🔍</div>';
-    } catch(err){ results.innerHTML = '<div class="menu-empty">search failed: ' + err.message + '</div>'; }
+      if (!tracks.length) results.innerHTML = '<div class="menu-empty">no results for "' + q + '" — try another search 🔍</div>';
+    } catch(err){
+      console.error('runSearch failed:', err);
+      results.innerHTML = '<div class="menu-empty">search failed: ' + err.message + '</div>';
+    }
   }
   searchBtn.addEventListener('click', runSearch);
   searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
 
-  async function playFromQueue(index){
+  async function playFromList(uris, index){
     if (!deviceId){ showError("Player device isn't ready yet — give it a second and try again."); return; }
     try{
       await api("/me/player/play?device_id=" + deviceId, {
         method: "PUT",
-        body: JSON.stringify({ uris: queueUris, offset: { position: index } })
+        body: JSON.stringify({ uris, offset: { position: index } })
       });
       closeMenu();
-    } catch(err){ showError("Couldn't start playback: " + err.message); }
+    } catch(err){ console.error('playFromList failed:', err); showError("Couldn't start playback: " + err.message); }
+  }
+
+  async function playFromQueue(index){
+    return playFromList(queueUris, index);
   }
 
   // =========================================================================
