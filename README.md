@@ -7,8 +7,6 @@ iPod-style click wheel UI (drag to skip next/previous track)
 Live now-playing screen with album art, progress bar, and audio visualizer
 Search and queue tracks directly from Spotify's catalog
 Play / pause / skip controls
-Spotify OAuth login via Authorization Code with PKCE (no backend or client secret required)
-Requirements
 A Spotify Premium account (required by Spotify's Web Playback SDK — free accounts will hit an account_error)
 A Spotify Developer app (Client ID) — see Spotify Setup below
 Tech Stack
